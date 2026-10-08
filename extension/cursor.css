@@ -1,0 +1,25 @@
+/* These decorative layers never intercept clicks or keyboard focus. */
+@media (hover: hover) and (pointer: fine) {
+    html.custom-cursor, html.custom-cursor * { cursor: none !important; }
+}
+.pointer-dot, .pointer-trail, .pointer-ripple {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    border-radius: 50%;
+    opacity: 0;
+    background: #fff;
+    mix-blend-mode: difference;
+    will-change: transform;
+}
+.pointer-dot { width: 12px; height: 12px; }
+.pointer-trail { width: 10px; height: 10px; filter: blur(2px); }
+.pointer-ripple { width: 12px; height: 12px; background: transparent; border: 1px solid #fff; }
+html.custom-cursor .pointer-dot { opacity: 1; }
+html.custom-cursor .pointer-trail { opacity: .22; }
+html.custom-cursor .pointer-trail-far { opacity: .12; }
+@media (prefers-reduced-motion: reduce) {
+    .pointer-trail, .pointer-ripple { display: none; }
+}
