@@ -6,6 +6,7 @@
         <title>LBVpn</title>
         <link rel="stylesheet" href="fonts/fonts.css" />
         <link rel="stylesheet" href="popup.css" />
+        <link rel="stylesheet" href="client.css" />
         <script src="popup.js" defer></script>
         <link rel="stylesheet" href="cursor.css" />
         <script src="cursor.js" defer></script>
@@ -13,7 +14,8 @@
     <body>
         <main class="panel">
             <header>
-                <a class="brand" href="#" aria-label="LBVpn home">LB<span>Vpn</span></a><span class="edition">PRIVATE ACCESS</span>
+                <a class="brand" href="#" aria-label="LBVpn home">LB<span>Vpn</span></a
+                ><span class="edition">PRIVATE ACCESS</span>
             </header>
             <section class="connection" aria-labelledby="status">
                 <div class="orbit" aria-hidden="true">
@@ -26,27 +28,26 @@
                 <h1 id="status" role="status" aria-live="polite">Disconnected</h1>
                 <p class="description" id="description">A quieter corner of the internet.</p>
             </section>
-            <section class="location">
-                <label id="location-label" for="location">EXIT LOCATION <span>03 AVAILABLE</span></label>
-                <div class="select-wrap">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
-                    <button id="location" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="locations" aria-labelledby="location-label location-value"><span id="location-value">Germany</span></button>
-                    <span class="chevron" aria-hidden="true">⌄</span>
-                    <div id="locations" class="location-menu" role="listbox" aria-labelledby="location-label" hidden>
-                        <button type="button" role="option" aria-selected="true" tabindex="-1">Germany</button>
-                        <button type="button" role="option" aria-selected="false" tabindex="-1">Netherlands</button>
-                        <button type="button" role="option" aria-selected="false" tabindex="-1">United States</button>
-                    </div>
-                </div>
+            <section class="server-card" aria-label="Proxy server">
+                <strong>Oracle VPS</strong>
+                <small>lebvpn.duckdns.org · TLS / 443</small>
             </section>
-            <button id="connect" type="button">
+            <form id="login-form">
+                <div class="credentials" id="credentials">
+                    <div><label for="username">USERNAME</label><input id="username" name="username" autocomplete="username" maxlength="64" spellcheck="false" required /></div>
+                    <div><label for="password">PASSWORD</label><input id="password" name="password" type="password" autocomplete="off" maxlength="256" required /></div>
+                </div>
+            <button id="connect" type="submit">
                 <span id="button-label">Connect</span
                 ><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 3v8m-5-6a8 8 0 1 0 10 0" /></svg>
             </button>
+            </form>
+            <p id="message" class="message" role="alert"></p>
+            <button id="retry" type="button" hidden>Retry connection</button>
             <footer>
-                <span class="demo-label">INTERACTIVE PREVIEW</span>
-                <p>Demo mode — browser traffic is not protected</p>
-                <div class="footer-line"><span>LBVPN / EARLY ACCESS</span><span>V0.1</span></div>
+                <span id="mode-label" class="demo-label">BROWSER PROXY</span>
+                <p id="scope-note">Browser web traffic only. Not a device VPN.</p>
+                <div class="footer-line"><span>LBVPN / EARLY ACCESS</span><span>V0.2</span></div>
             </footer>
         </main>
     </body>

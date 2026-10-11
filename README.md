@@ -1,49 +1,60 @@
-# LBvpn
+# LBVpn
 
-A monochrome browser extension prototype for Chrome and Microsoft Edge.
+A Chrome / Edge extension for authenticated TLS proxy access to supported browser web traffic.
 
-**Demo only: browser traffic is not protected.** The interface simulates a connection. It does not connect to a VPN or proxy, change network settings, or request access to websites.
+## Connect
 
-## Preview
+1. Load the `extension` folder at `chrome://extensions` or `edge://extensions` with **Developer mode > Load unpacked**.
+2. After code changes, reload the extension on that page and reopen its popup.
+3. Enter your individually issued username and password, then select **Connect**.
+4. **Connected** appears only after an HTTPS exit-IP check succeeds through the proxy.
+5. **Disconnect** removes this extension's proxy/WebRTC overrides and session credentials.
 
-Open `preview.html` directly in your browser. No server, package installation, or build step is required. Refresh the page after editing files. The preview embeds the same `extension/popup.html` used by the extension.
+The configured endpoint is `lebvpn.duckdns.org:443` with expected exit IPv4 `92.5.5.128`.
+The server must have a trusted certificate, valid credentials, and reachable port 443.
+The extension is not published to a store yet.
 
-## Install locally
+## Behavior and boundaries
 
-1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
-2. Enable **Developer mode**.
-3. Select **Load unpacked** and choose the `extension` directory.
-4. Pin LBvpn using the browser's extensions menu, then click its toolbar entry.
+- Closing the popup does not disconnect. State and credentials survive service-worker suspension in `chrome.storage.session`.
+- Fully quitting the browser clears the session credentials. On next startup the worker removes the previous regular-window overrides; new sign-in is required. Chromium has no session-only proxy scope for regular windows, so requests may be temporarily blocked until startup cleanup finishes. Closing the last window is not a full exit if background browser processes remain running.
+- Server/authentication failures retain the proxy settings. Select **Retry connection** or **Disconnect**; no automatic direct fallback is configured.
+- A conflicting extension or managed browser policy can override settings. LBVpn reports the conflict and cannot guarantee routing when it no longer controls the browser.
+- WebRTC non-proxied UDP is restricted while connected. Settings are restored by removing this extension's overrides, not by replacing other extensions' settings.
+- This is a browser proxy, not a device VPN or a system-wide kill switch. Browser-internal traffic, other applications, and incognito windows are outside this version's scope. Incognito support is disabled.
+- HTTP website content remains unencrypted between the VPS and the destination. HTTPS website content is not intercepted by the proxy.
+- Successful connection and periodic health checks use `https://api.ipify.org`. The service sees the proxy exit address. Check timestamps and IPs are session-only.
+- No passwords are stored in local/sync storage or sent to arbitrary website authentication challenges. Chromium may keep HTTP authentication in its own in-memory network session cache. Server-side account revocation is the authority for denying further access.
 
-After making changes, reload the extension on the extensions page and reopen its popup.
+## Local preview
 
-## Try the demo
+Open `preview.html` directly in a browser. It embeds the same UI and clearly labels itself as a demo. No real connection is made and credentials are not accepted in the preview. Refresh after edits.
 
-Choose Germany, Netherlands, or United States and select **Connect**. The interface shows **Connecting…**, then **Connected (demo)** after a short delay. Select **Disconnect** to reset it. Location selection is disabled during the demo connection. Reopening the popup starts disconnected.
+## Development
 
-All assets are local. There is no background service, network access, analytics, or persistent session storage.
+No build step is required. JavaScript modules are used only by the background service worker.
 
-## Project files
+```sh
+node --test tests/connection.test.mjs
+node tests/browser-smoke.mjs
+```
 
-- `extension/manifest.json`: Manifest V3 extension metadata.
-- `extension/popup.html`: the shared popup interface.
-- `extension/popup.css`: monochrome styling and reduced-motion support.
-- `extension/popup.js`: demo connection state transitions.
-- `preview.html`: standalone browser preview.
+The browser smoke test needs Node 22+ and a browser supporting unpacked extensions in headless mode. It uses a fresh temporary profile, never your normal browser profile. On Windows it defaults to Microsoft Edge. Set `LBVPN_BROWSER` to another compatible executable when needed.
 
-## Branches
+To run authenticated integration checks, set `LBVPN_TEST_CREDENTIALS` to an external JSON file containing `username` and `password`. Never commit this file. Without credentials, the smoke test checks a refused connection and recovery instead.
 
-- `main`: the main project branch.
-- `dev`: ongoing development.
+Server configuration, account administration, certificates, and rollback are documented in [server/README.md](server/README.md).
 
-## Configuration
+## Permissions
 
-Do not commit private keys, passwords, or active VPN configurations.
+`proxy` manages regular-window routing; `privacy` controls WebRTC; `storage` holds session-only state; `alarms` performs health checks. `webRequest`, `webRequestAuthProvider`, and all-host access are required to answer proxy-authentication challenges for requested websites. No content scripts are injected into websites.
 
-## Language
+## Typography and cursor
 
-All repository content, code comments, commit messages, and pull request descriptions must be written in English.
+BioRhyme is bundled locally from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/biorhyme) under the SIL Open Font License in `extension/fonts/OFL.txt`. The monochrome cursor is local and respects reduced-motion preferences. There are no remote font or cursor requests.
 
-## Typography
+## Repository workflow
 
-BioRhyme is bundled locally from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/biorhyme) under the SIL Open Font License. See `extension/fonts/OFL.txt`. No external font requests are made.
+Development happens on `dev`; `main` is updated only on request. Each completed feature or fix receives a separate local commit. All repository content, comments, commit messages, and pull request descriptions are written in English.
+
+Never commit private keys, passwords, or active credential files.
