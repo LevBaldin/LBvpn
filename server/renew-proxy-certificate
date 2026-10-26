@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source_dir=/etc/letsencrypt/live/lebvpn.duckdns.org
-install -d -m 750 -o root -g proxy /etc/squid/tls
-install -m 640 -o root -g proxy "$source_dir/fullchain.pem" /etc/squid/tls/fullchain.pem
-install -m 640 -o root -g proxy "$source_dir/privkey.pem" /etc/squid/tls/privkey.pem
-/usr/sbin/squid -k parse
-systemctl reload-or-restart squid
+umask 077
+cat "$source_dir/fullchain.pem" "$source_dir/privkey.pem" > /etc/haproxy/lbvpn.pem.new
+mv /etc/haproxy/lbvpn.pem.new /etc/haproxy/lbvpn.pem
+/usr/sbin/haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl reload-or-restart haproxy
