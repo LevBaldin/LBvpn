@@ -88,7 +88,7 @@ test("authentication rejection stops subsequent verification requests", async ()
     await client.connect("test-user", "test-only-password");
     data.authRejected = true;
     client.fetcher = () => { throw new Error("Must not fetch"); };
-    assert.match((await client.verify()).error, /Credentials rejected/);
+    assert.match((await client.verify()).error, /Guest access expired/);
 });
 
 test("only the expected proxy challenge can receive credentials", () => {

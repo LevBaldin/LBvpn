@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "name": "LBVpn",
-    "version": "0.2.0",
-    "description": "Authenticated TLS proxy access for supported browser web traffic.",
+    "version": "0.3.0",
+    "description": "Free browser proxy access without an account.",
     "action": {
         "default_title": "LBVpn",
         "default_popup": "popup.html"
@@ -19,9 +19,22 @@
         "storage",
         "webRequest",
         "webRequestAuthProvider",
-        "alarms"
+        "alarms",
+        "offscreen"
     ],
     "host_permissions": [
         "<all_urls>"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "https://api.ipify.org/*"
+            ],
+            "js": [
+                "probe-result.js"
+            ],
+            "all_frames": true,
+            "run_at": "document_idle"
+        }
     ]
 }

@@ -32,22 +32,18 @@
                 <strong>Oracle VPS</strong>
                 <small>lebvpn.duckdns.org · TLS / 443</small>
             </section>
-            <form id="login-form">
-                <div class="credentials" id="credentials">
-                    <div><label for="username">USERNAME</label><input id="username" name="username" autocomplete="username" maxlength="64" spellcheck="false" required /></div>
-                    <div><label for="password">PASSWORD</label><input id="password" name="password" type="password" autocomplete="off" maxlength="256" required /></div>
-                </div>
-            <button id="connect" type="submit">
-                <span id="button-label">Connect</span
-                ><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 3v8m-5-6a8 8 0 1 0 10 0" /></svg>
-            </button>
+            <form id="connect-form">
+                <button id="connect" type="submit">
+                    <span id="button-label">Connect</span
+                    ><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M12 3v8m-5-6a8 8 0 1 0 10 0" /></svg>
+                </button>
             </form>
             <p id="message" class="message" role="alert"></p>
             <button id="retry" type="button" hidden>Retry connection</button>
             <footer>
-                <span id="mode-label" class="demo-label">BROWSER PROXY</span>
+                <span id="mode-label" class="demo-label">FREE ACCESS</span>
                 <p id="scope-note">Browser web traffic only. Not a device VPN.</p>
-                <div class="footer-line"><span>LBVPN / EARLY ACCESS</span><span>V0.2</span></div>
+                <div class="footer-line"><span>LBVPN / EARLY ACCESS</span><span>V0.3</span></div>
             </footer>
         </main>
     </body>
