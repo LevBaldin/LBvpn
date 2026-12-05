@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source_dir=/etc/letsencrypt/live/lebvpn.duckdns.org
+umask 077
+cat "$source_dir/fullchain.pem" "$source_dir/privkey.pem" > /etc/haproxy/lbvpn.pem.new
+mv /etc/haproxy/lbvpn.pem.new /etc/haproxy/lbvpn.pem
+/usr/sbin/haproxy -c -f /etc/haproxy/haproxy.cfg
+systemctl reload-or-restart haproxy

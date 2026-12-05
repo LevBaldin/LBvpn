@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $EUID == 0 ]] || { echo 'Run with sudo.' >&2; exit 1; }
+[[ $# == 2 && $2 =~ ^[a-zA-Z0-9_-]{1,64}$ ]] || {
+    echo 'Usage: lbvpn-user add|remove USERNAME' >&2; exit 1;
+}
+users=/etc/squid/lbvpn-users
+case "$1" in
+    add) htpasswd -B "$users" "$2" ;;
+    remove) htpasswd -D "$users" "$2" ;;
+    *) echo 'Use add or remove.' >&2; exit 1 ;;
+esac
+chown root:proxy "$users"
+chmod 640 "$users"
+# Restart also closes already authenticated tunnels after access revocation.
+systemctl restart squid
+echo 'Access updated. Existing proxy sessions were closed.'

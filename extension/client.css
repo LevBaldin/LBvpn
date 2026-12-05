@@ -1,0 +1,24 @@
+/* Compact login layout for the browser's 600px popup height limit. */
+.connection { padding: 15px 0 12px; }
+.orbit { width: 76px; height: 76px; margin-bottom: 12px; }
+.orbit svg { width: 32px; height: 32px; }
+h1 { font-size: 21px; }
+.description { min-height: 17px; margin-top: 7px; font-size: 10px; }
+.server-card { border: 1px solid #333; border-radius: 7px; padding: 10px 13px; background: #191919; }
+.server-card strong { font-size: 12px; font-weight: 500; }
+.server-card small { display: block; color: #aaa; font: 10px/1.6 "Segoe UI", sans-serif; }
+.credentials { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
+.credentials[hidden] { display: none; }
+.credentials label { display: block; font-size: 8px; letter-spacing: .7px; margin-bottom: 6px; }
+.credentials input { width: 100%; min-width: 0; height: 37px; border: 1px solid #444; border-radius: 5px; background: #191919; color: #eee; padding: 0 9px; font: 12px "Segoe UI", sans-serif; transition: border-color 180ms, background-color 180ms; }
+.credentials input:hover { border-color: #777; }
+.credentials input:focus { outline: 1px solid #ccc; background: #222; }
+.credentials input:disabled { opacity: .6; }
+.message { color: #ccc; font: 11px/1.5 "Segoe UI", sans-serif; margin: 10px 0 0; }
+.message:empty { display: none; }
+#retry { display: block; border: 1px solid #666; color: #eee; background: #222; border-radius: 5px; padding: 7px 14px; margin: 8px auto 0; font: inherit; font-size: 11px; }
+#retry:hover { background: #333; }
+#retry[hidden] { display: none; }
+footer { padding-top: 14px; }
+footer p { font-size: 9px; margin-bottom: 12px; }
+.panel { padding-bottom: 14px; }
