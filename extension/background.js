@@ -1,5 +1,6 @@
 import { getGuestAccess } from "./guest-access.js"
-import { Connection, isOurChallenge } from "./connection.js"
+import { Connection } from "./connection.js"
+import { registerProxyAuthentication } from "./proxy-auth.js"
 
 let pendingProbe
 async function verifyThroughFrame() {
@@ -33,7 +34,6 @@ async function verifyThroughFrame() {
 const connection = new Connection(chrome, verifyThroughFrame)
 const ready = connection.init()
 let operations = ready.catch(() => {})
-let authentication = Promise.resolve()
 function serialize(action) {
     const result = operations.then(action)
     operations = result.catch(() => {})
@@ -77,56 +77,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     return true
 })
 
-chrome.webRequest.onAuthRequired.addListener(
-    (details, callback) => {
-        if (!isOurChallenge(details)) {
-            callback({})
-            return
-        }
-        // A separate queue avoids deadlocking the connection check while it awaits auth.
-        authentication = authentication
-            .catch(() => {})
-            .then(async () => {
-                await ready
-                const {
-                    connection: current,
-                    authAttempts = {},
-                    authRejected
-                } = await chrome.storage.session.get(["connection", "authAttempts", "authRejected"])
-                if (!current?.credentials || authRejected) {
-                    callback({ cancel: true })
-                    return
-                }
-                if (authAttempts[details.requestId]) {
-                    await chrome.storage.session.set({ authRejected: true })
-                    await chrome.storage.local.remove("guestAccess")
-                    callback({ cancel: true })
-                    void serialize(() => connection.fail("Guest access expired or was revoked. Disconnect and reconnect."))
-                    return
-                }
-                authAttempts[details.requestId] = true
-                await chrome.storage.session.set({ authAttempts })
-                callback({ authCredentials: current.credentials })
-            })
-            .catch(() => callback({ cancel: true }))
-    },
-    { urls: ["<all_urls>"] },
-    ["asyncBlocking"]
-)
-
-function finishAuth(details) {
-    authentication = authentication
-        .catch(() => {})
-        .then(async () => {
-            const { authAttempts = {} } = await chrome.storage.session.get("authAttempts")
-            if (authAttempts[details.requestId]) {
-                delete authAttempts[details.requestId]
-                await chrome.storage.session.set({ authAttempts })
-            }
-        })
-}
-chrome.webRequest.onCompleted.addListener(finishAuth, { urls: ["<all_urls>"] })
-chrome.webRequest.onErrorOccurred.addListener(finishAuth, { urls: ["<all_urls>"] })
+registerProxyAuthentication(chrome, ready, (message) => {
+    void serialize(() => connection.fail(message))
+})
 chrome.proxy.onProxyError.addListener(() => {
     void serialize(async () => {
         if (connection.state.active) await connection.fail("Proxy connection failed. Use Retry or Disconnect.")
